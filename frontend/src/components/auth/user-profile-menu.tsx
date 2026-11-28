@@ -10,7 +10,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { DropdownMenuLabel } from "@radix-ui/react-dropdown-menu";
 
 export function UserProfileMenu({ user }: { user: User }) {
   const firstName = user.name.split(" ")[0];
