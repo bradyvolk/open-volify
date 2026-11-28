@@ -13,6 +13,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 const navItems = [
@@ -48,6 +49,7 @@ interface NavGroupItemProps {
 }
 
 function NavGroupItem({ label, icon: Icon, subItems, pathname }: NavGroupItemProps) {
+  const { setOpenMobile } = useSidebar();
   const isGroupActive = subItems.some((subItem) => isPathActive(pathname, subItem.path));
   const [open, setOpen] = useState(isGroupActive);
 
@@ -72,7 +74,9 @@ function NavGroupItem({ label, icon: Icon, subItems, pathname }: NavGroupItemPro
             {subItems.map((subItem) => (
               <SidebarMenuSubItem key={subItem.path}>
                 <SidebarMenuSubButton asChild isActive={isPathActive(pathname, subItem.path)}>
-                  <Link to={subItem.path}>{subItem.label}</Link>
+                  <Link to={subItem.path} onClick={() => setOpenMobile(false)}>
+                    {subItem.label}
+                  </Link>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
             ))}
@@ -85,43 +89,46 @@ function NavGroupItem({ label, icon: Icon, subItems, pathname }: NavGroupItemPro
 
 export function LeftNav() {
   const location = useLocation();
+  const { setOpenMobile } = useSidebar();
 
   return (
-    <Sidebar className="top-[65px] h-[calc(100svh-65px)]">
+    <Sidebar className="top-(--header-height) h-[calc(100svh-var(--header-height))]">
       <SidebarContent>
         <SidebarGroup className="px-3 py-4">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1.5">
-              {navItems.map((item) => {
-                const Icon = item.icon;
+            <nav aria-label="Main">
+              <SidebarMenu className="gap-1.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
 
-                if (item.subItems) {
+                  if (item.subItems) {
+                    return (
+                      <NavGroupItem
+                        key={item.label}
+                        label={item.label}
+                        icon={Icon}
+                        subItems={item.subItems}
+                        pathname={location.pathname}
+                      />
+                    );
+                  }
+
                   return (
-                    <NavGroupItem
-                      key={item.label}
-                      label={item.label}
-                      icon={Icon}
-                      subItems={item.subItems}
-                      pathname={location.pathname}
-                    />
+                    <SidebarMenuItem key={item.path}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isPathActive(location.pathname, item.path)}
+                      >
+                        <Link to={item.path} onClick={() => setOpenMobile(false)}>
+                          <Icon />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   );
-                }
-
-                return (
-                  <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isPathActive(location.pathname, item.path)}
-                    >
-                      <Link to={item.path}>
-                        <Icon />
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
+                })}
+              </SidebarMenu>
+            </nav>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
