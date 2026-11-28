@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/layout/page";
 import { paths } from "@/lib/paths";
+import { ContactGroups } from "@/features/groups/components/contact-groups";
 import { ContactForm } from "../components/contact-form";
 import { fetchContact, updateContact, deleteContact, peopleKeys } from "../api";
 import { useCanPermission } from "@/lib/use-can-permission";
@@ -117,6 +118,8 @@ export function PeopleDetailPage() {
               </div>
             </div>
           )}
+
+          <ContactGroups contactId={contact.id} />
         </div>
       )}
     </Page>

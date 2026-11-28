@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { shortTextField, optionalEmptyable } from "./fields";
+import { nameField, shortTextField, optionalEmptyable } from "./fields";
 
 export const CreateGroupSchema = z.object({
-  name: shortTextField(100),
+  name: nameField,
   description: optionalEmptyable(shortTextField(500)),
 });
 
