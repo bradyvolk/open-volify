@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
+import { paths } from "@/lib/paths";
 import logoLarge from "@/assets/open-volify-logo-large.png";
 
 const MARKETING_SITE_URL = "https://open-volify.org";
@@ -16,19 +17,15 @@ export function GuestTopNav() {
           </a>
 
           <div className="flex min-w-[100px]">
-            {pathname !== "/sign-in" && (
-              <Link to="/sign-in" className="w-full flex">
-                <Button variant="outline" className="w-full">
-                  Sign In
-                </Button>
-              </Link>
+            {pathname !== paths.signIn && (
+              <Button variant="outline" className="w-full" asChild>
+                <Link to={paths.signIn}>Sign In</Link>
+              </Button>
             )}
-            {pathname === "/sign-in" && (
-              <Link to="/sign-up" className="w-full flex">
-                <Button variant="outline" className="w-full">
-                  Sign Up
-                </Button>
-              </Link>
+            {pathname === paths.signIn && (
+              <Button variant="outline" className="w-full" asChild>
+                <Link to={paths.signUp}>Sign Up</Link>
+              </Button>
             )}
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, FolderKanban, Building2, Users, type LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
+import { paths } from "@/lib/paths";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
@@ -21,18 +22,18 @@ const navItems = [
     label: "Team",
     icon: Users,
     subItems: [
-      { label: "People", path: "/platform/people" },
-      { label: "Groups", path: "/platform/groups" },
+      { label: "People", path: paths.people.list },
+      { label: "Groups", path: paths.groups.list },
     ],
   },
   {
     label: "Projects",
-    path: "/platform/projects",
+    path: paths.projects,
     icon: FolderKanban,
   },
   {
     label: "Organizations",
-    path: "/platform/organizations",
+    path: paths.organizations,
     icon: Building2,
   },
 ];

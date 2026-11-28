@@ -1,27 +1,21 @@
-import { useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
+import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/layout/page";
+import { paths } from "@/lib/paths";
 
 export function GroupsDetailPage() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
 
   return (
-    <div className="flex-1 bg-muted/10">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-2xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">Group {id}</h1>
-          <p className="text-muted-foreground mt-2">
-            Group details are coming in a follow-up release.
-          </p>
-        </div>
+    <Page narrow>
+      <PageHeader
+        title={`Group ${id}`}
+        description="Group details are coming in a follow-up release."
+      />
 
-        <button
-          type="button"
-          onClick={() => navigate("/platform/groups")}
-          className="text-sm text-muted-foreground hover:text-foreground underline"
-        >
-          Back to Groups
-        </button>
-      </div>
-    </div>
+      <Button variant="link" asChild className="px-0">
+        <Link to={paths.groups.list}>Back to Groups</Link>
+      </Button>
+    </Page>
   );
 }

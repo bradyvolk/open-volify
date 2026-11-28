@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { authClient } from "@/lib/auth-client";
+import { paths } from "@/lib/paths";
 import { UserProfileMenu } from "@/components/auth/user-profile-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -13,7 +14,7 @@ export function PlatformTopNav() {
     <header className="flex h-(--header-height) shrink-0 items-center justify-between border-b bg-background px-4">
       <div className="flex items-center gap-2">
         <SidebarTrigger />
-        <Link to="/platform/projects" className="flex items-center gap-2">
+        <Link to={paths.projects} className="flex items-center gap-2">
           <img src={logoSmall} alt="OpenVolify" className="h-8 w-auto" />
         </Link>
       </div>
