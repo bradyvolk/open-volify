@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Link, useNavigate } from "react-router";
 import { authClient } from "@/lib/auth-client";
+import { paths } from "@/lib/paths";
 
 export function SignInForm() {
   const [email, setEmail] = useState("");
@@ -22,10 +23,7 @@ export function SignInForm() {
       const { data, error: signInError } = await authClient.signIn.email({
         email,
         password,
-        callbackURL:
-          process.env.NODE_ENV === "production"
-            ? window.location.origin + "/platform/projects"
-            : "http://localhost:3001/platform/projects",
+        callbackURL: window.location.origin + paths.projects,
       });
 
       if (signInError) {
@@ -99,7 +97,7 @@ export function SignInForm() {
           <div className="pt-4">
             New to OpenVolify?
             <Button variant="link">
-              <Link to="/sign-up">Sign Up</Link>
+              <Link to={paths.signUp}>Sign Up</Link>
             </Button>
           </div>
         </CardContent>

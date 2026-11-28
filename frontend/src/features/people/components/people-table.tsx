@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { paths } from "@/lib/paths";
 import type { Contact } from "../api";
 
 interface PeopleTableProps {
@@ -31,7 +32,7 @@ export function PeopleTable({ contacts }: PeopleTableProps) {
             <tr
               key={contact.id}
               className="border-b last:border-0 hover:bg-muted/30 cursor-pointer transition-colors"
-              onClick={() => navigate(`/platform/people/${contact.id}`)}
+              onClick={() => navigate(paths.people.detail(contact.id))}
             >
               <td className="px-4 py-3 font-medium">
                 {contact.firstName} {contact.lastName}

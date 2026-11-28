@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/layout/page";
+import { paths } from "@/lib/paths";
 import { ContactForm } from "../components/contact-form";
 import { fetchContact, updateContact, deleteContact, peopleKeys } from "../api";
 import { useCanPermission } from "@/lib/use-can-permission";
@@ -32,38 +34,34 @@ export function PeopleDetailPage() {
     mutationFn: () => deleteContact(id!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: peopleKeys.all });
-      navigate("/platform/people");
+      navigate(paths.people.list);
     },
   });
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-muted/10 flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">Loading...</p>
-      </div>
+      <Page narrow>
+        <p className="text-center py-12 text-muted-foreground text-sm">Loading...</p>
+      </Page>
     );
   }
 
   if (!contact) {
     return (
-      <div className="min-h-screen bg-muted/10 flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">Contact not found.</p>
-      </div>
+      <Page narrow>
+        <p className="text-center py-12 text-muted-foreground text-sm">Contact not found.</p>
+      </Page>
     );
   }
 
   return (
-    <div className="min-h-screen bg-muted/10">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-2xl">
-        <div className="flex justify-between items-start mb-8">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              {contact.firstName} {contact.lastName}
-            </h1>
-            <p className="text-muted-foreground mt-2 capitalize">{contact.role}</p>
-          </div>
-          {!isEditing && (
-            <div className="flex gap-2">
+    <Page narrow>
+      <PageHeader
+        title={`${contact.firstName} ${contact.lastName}`}
+        description={<span className="capitalize">{contact.role}</span>}
+        actions={
+          !isEditing && (
+            <>
               <Button variant="outline" onClick={() => setIsEditing(true)}>
                 Edit
               </Button>
@@ -76,52 +74,52 @@ export function PeopleDetailPage() {
                   {deleteMutation.isPending ? "Deleting..." : "Delete"}
                 </Button>
               )}
+            </>
+          )
+        }
+      />
+
+      {(updateMutation.isError || deleteMutation.isError) && (
+        <div className="mb-6 p-4 rounded-md bg-destructive/10 text-destructive text-sm">
+          Something went wrong. Please try again.
+        </div>
+      )}
+
+      {isEditing ? (
+        <ContactForm
+          defaultValues={contact}
+          onSubmit={(data) => updateMutation.mutate(data)}
+          onCancel={() => setIsEditing(false)}
+          isSubmitting={updateMutation.isPending}
+        />
+      ) : (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-6">
+            <Field label="Email" value={contact.email} />
+            <Field label="Phone" value={contact.phone} />
+            <Field label="Pronouns" value={contact.pronouns} />
+          </div>
+
+          {(contact.addressLine1 || contact.city) && (
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+                Address
+              </p>
+              <div className="space-y-1 text-sm">
+                {contact.addressLine1 && <p>{contact.addressLine1}</p>}
+                {contact.addressLine2 && <p>{contact.addressLine2}</p>}
+                {(contact.city || contact.state || contact.postalCode) && (
+                  <p>
+                    {[contact.city, contact.state, contact.postalCode].filter(Boolean).join(", ")}
+                  </p>
+                )}
+                {contact.country && <p>{contact.country}</p>}
+              </div>
             </div>
           )}
         </div>
-
-        {(updateMutation.isError || deleteMutation.isError) && (
-          <div className="mb-6 p-4 rounded-md bg-destructive/10 text-destructive text-sm">
-            Something went wrong. Please try again.
-          </div>
-        )}
-
-        {isEditing ? (
-          <ContactForm
-            defaultValues={contact}
-            onSubmit={(data) => updateMutation.mutate(data)}
-            onCancel={() => setIsEditing(false)}
-            isSubmitting={updateMutation.isPending}
-          />
-        ) : (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-6">
-              <Field label="Email" value={contact.email} />
-              <Field label="Phone" value={contact.phone} />
-              <Field label="Pronouns" value={contact.pronouns} />
-            </div>
-
-            {(contact.addressLine1 || contact.city) && (
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-                  Address
-                </p>
-                <div className="space-y-1 text-sm">
-                  {contact.addressLine1 && <p>{contact.addressLine1}</p>}
-                  {contact.addressLine2 && <p>{contact.addressLine2}</p>}
-                  {(contact.city || contact.state || contact.postalCode) && (
-                    <p>
-                      {[contact.city, contact.state, contact.postalCode].filter(Boolean).join(", ")}
-                    </p>
-                  )}
-                  {contact.country && <p>{contact.country}</p>}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </Page>
   );
 }
 

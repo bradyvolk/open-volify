@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { DropdownMenuLabel } from "@radix-ui/react-dropdown-menu";
+import { paths } from "@/lib/paths";
 
 export function UserProfileMenu({ user }: { user: User }) {
   const firstName = user.name.split(" ")[0];
@@ -18,11 +18,7 @@ export function UserProfileMenu({ user }: { user: User }) {
 
   const handleSignOut = async () => {
     await authClient.signOut();
-    navigate("/");
-  };
-
-  const handleClickProjects = () => {
-    navigate("/platform/projects");
+    navigate(paths.signIn);
   };
 
   return (
@@ -34,9 +30,11 @@ export function UserProfileMenu({ user }: { user: User }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem onClick={handleClickProjects}>
-          <PanelsTopLeft className="size-4" />
-          Projects
+        <DropdownMenuItem asChild>
+          <Link to={paths.projects}>
+            <PanelsTopLeft className="size-4" />
+            Projects
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem>
           <Settings className="size-4" />

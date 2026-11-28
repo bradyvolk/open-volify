@@ -1,50 +1,138 @@
+import { useEffect, useState } from "react";
+import { ChevronRight, FolderKanban, Building2, Users, type LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
-import { cn } from "@/lib/utils";
-import { FolderKanban, Building2, Users } from "lucide-react";
+import { paths } from "@/lib/paths";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+const navItems = [
+  {
+    label: "Team",
+    icon: Users,
+    subItems: [
+      { label: "People", path: paths.people.list },
+      { label: "Groups", path: paths.groups.list },
+    ],
+  },
+  {
+    label: "Projects",
+    path: paths.projects,
+    icon: FolderKanban,
+  },
+  {
+    label: "Organizations",
+    path: paths.organizations,
+    icon: Building2,
+  },
+];
+
+function isPathActive(pathname: string, path: string) {
+  return pathname === path || pathname.startsWith(path + "/");
+}
+
+interface NavGroupItemProps {
+  label: string;
+  icon: LucideIcon;
+  subItems: { label: string; path: string }[];
+  pathname: string;
+}
+
+function NavGroupItem({ label, icon: Icon, subItems, pathname }: NavGroupItemProps) {
+  const { setOpenMobile } = useSidebar();
+  const isGroupActive = subItems.some((subItem) => isPathActive(pathname, subItem.path));
+  const [open, setOpen] = useState(isGroupActive);
+
+  useEffect(() => {
+    if (isGroupActive) {
+      setOpen(true);
+    }
+  }, [isGroupActive]);
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen} className="group/collapsible">
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton isActive={isGroupActive && !open}>
+            <Icon />
+            <span>{label}</span>
+            <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub className="gap-1 py-1">
+            {subItems.map((subItem) => (
+              <SidebarMenuSubItem key={subItem.path}>
+                <SidebarMenuSubButton asChild isActive={isPathActive(pathname, subItem.path)}>
+                  <Link to={subItem.path} onClick={() => setOpenMobile(false)}>
+                    {subItem.label}
+                  </Link>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  );
+}
 
 export function LeftNav() {
   const location = useLocation();
-
-  const navItems = [
-    {
-      label: "People",
-      path: "/platform/people",
-      icon: Users,
-    },
-    {
-      label: "Projects",
-      path: "/platform/projects",
-      icon: FolderKanban,
-    },
-    {
-      label: "Organizations",
-      path: "/platform/organizations",
-      icon: Building2,
-    },
-  ];
+  const { setOpenMobile } = useSidebar();
 
   return (
-    <aside className="w-64 border-r bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <nav className="flex flex-col gap-1 p-4">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                location.pathname === item.path
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              <Icon className="size-4" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-    </aside>
+    <Sidebar className="top-(--header-height) h-[calc(100svh-var(--header-height))]">
+      <SidebarContent>
+        <SidebarGroup className="px-3 py-4">
+          <SidebarGroupContent>
+            <nav aria-label="Main">
+              <SidebarMenu className="gap-1.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+
+                  if (item.subItems) {
+                    return (
+                      <NavGroupItem
+                        key={item.label}
+                        label={item.label}
+                        icon={Icon}
+                        subItems={item.subItems}
+                        pathname={location.pathname}
+                      />
+                    );
+                  }
+
+                  return (
+                    <SidebarMenuItem key={item.path}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isPathActive(location.pathname, item.path)}
+                      >
+                        <Link to={item.path} onClick={() => setOpenMobile(false)}>
+                          <Icon />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </nav>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
   );
 }

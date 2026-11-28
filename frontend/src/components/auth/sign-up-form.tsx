@@ -6,6 +6,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { Link } from "react-router";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { paths } from "@/lib/paths";
 
 export function SignUpForm() {
   const [firstName, setFirstName] = useState("");
@@ -175,7 +176,7 @@ export function SignUpForm() {
           <div className="pt-4">
             Already have an account?
             <Button variant="link">
-              <Link to="/sign-in">Sign In</Link>
+              <Link to={paths.signIn}>Sign In</Link>
             </Button>
           </div>
         </CardContent>
