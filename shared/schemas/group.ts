@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { nameField, shortTextField, optionalEmptyable } from "./fields";
+import { nameField, shortTextField, optionalEmptyable, nonEmptyPatch } from "./fields";
 
 export const CreateGroupSchema = z.object({
   name: nameField,
   description: optionalEmptyable(shortTextField(500)),
 });
 
-export const UpdateGroupSchema = CreateGroupSchema.partial();
+export const UpdateGroupSchema = nonEmptyPatch(CreateGroupSchema);
 
 export const GroupQuerySchema = z.object({
   search: shortTextField(200).optional(),

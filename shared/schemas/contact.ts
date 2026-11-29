@@ -7,6 +7,7 @@ import {
   nameField,
   shortTextField,
   optionalEmptyable,
+  nonEmptyPatch,
 } from "./fields";
 
 export const ContactRoleSchema = z.enum(["volunteer", "staff", "admin"]);
@@ -26,7 +27,7 @@ export const CreateContactSchema = z.object({
   country: optionalEmptyable(shortTextField(100)),
 });
 
-export const UpdateContactSchema = CreateContactSchema.partial();
+export const UpdateContactSchema = nonEmptyPatch(CreateContactSchema);
 
 export const ContactQuerySchema = z.object({
   search: shortTextField(200).optional(),

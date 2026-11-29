@@ -192,23 +192,15 @@ describe("Groups routes", () => {
       expect(member.statusCode).toBe(400);
     });
 
-    it("clears the description to null when patched with an empty string", async () => {
+    it("returns 400 for a patch with no fields", async () => {
       const created = await createGroup();
-      await server.inject({
+      const response = await server.inject({
         method: "PATCH",
         url: `/api/groups/${created.id}`,
         cookies: admin.cookies,
-        payload: { description: "Weekend crew" },
+        payload: {},
       });
-
-      const patched = await server.inject({
-        method: "PATCH",
-        url: `/api/groups/${created.id}`,
-        cookies: admin.cookies,
-        payload: { description: "" },
-      });
-      expect(patched.statusCode).toBe(200);
-      expect(patched.json().description).toBeNull();
+      expect(response.statusCode).toBe(400);
     });
   });
 
