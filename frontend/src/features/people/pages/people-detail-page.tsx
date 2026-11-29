@@ -84,7 +84,7 @@ export function PeopleDetailPage() {
         }
       />
 
-      <ErrorAlert error={deleteMutation.error} className="mb-6" />
+      <ErrorAlert error={deleteMutation.error} className="pb-6" />
 
       {isEditing ? (
         <ContactForm

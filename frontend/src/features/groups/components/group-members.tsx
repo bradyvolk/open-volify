@@ -52,7 +52,7 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
       <h2 className="text-lg font-semibold">Members</h2>
 
       {canManage && (
-        <div className="space-y-2">
+        <div>
           <Input
             placeholder="Search people to add..."
             aria-label="Search people to add"
@@ -60,7 +60,7 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
             onChange={(e) => setSearch(e.target.value)}
           />
           {searchTerm !== "" && (
-            <ul className="rounded-md border bg-card divide-y text-sm">
+            <ul className="mt-2 rounded-md border bg-card divide-y text-sm">
               {isSearching ? (
                 <li className="px-4 py-3 text-muted-foreground">Searching...</li>
               ) : candidates.length === 0 ? (
@@ -87,40 +87,41 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
               )}
             </ul>
           )}
-          <ErrorAlert error={addMutation.error} />
+          <ErrorAlert error={addMutation.error} className="pt-2" />
         </div>
       )}
 
-      {isLoading ? (
-        <p className="text-center py-6 text-muted-foreground text-sm">Loading...</p>
-      ) : members.length === 0 ? (
-        <p className="text-center py-6 text-muted-foreground text-sm">No members yet.</p>
-      ) : (
-        <ul className="rounded-md border bg-card divide-y text-sm">
-          {members.map((member) => (
-            <li key={member.id} className="flex items-center justify-between px-4 py-2">
-              <span>
-                <Link to={paths.people.detail(member.id)} className="font-medium hover:underline">
-                  {member.firstName} {member.lastName}
-                </Link>
-                <span className="ml-2 text-muted-foreground capitalize">{member.role}</span>
-              </span>
-              {canManage && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => removeMutation.mutate(member.id)}
-                  disabled={removeMutation.isPending}
-                >
-                  Remove
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <ErrorAlert error={removeMutation.error} />
+      <div>
+        {isLoading ? (
+          <p className="text-center py-6 text-muted-foreground text-sm">Loading...</p>
+        ) : members.length === 0 ? (
+          <p className="text-center py-6 text-muted-foreground text-sm">No members yet.</p>
+        ) : (
+          <ul className="rounded-md border bg-card divide-y text-sm">
+            {members.map((member) => (
+              <li key={member.id} className="flex items-center justify-between px-4 py-2">
+                <span>
+                  <Link to={paths.people.detail(member.id)} className="font-medium hover:underline">
+                    {member.firstName} {member.lastName}
+                  </Link>
+                  <span className="ml-2 text-muted-foreground capitalize">{member.role}</span>
+                </span>
+                {canManage && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => removeMutation.mutate(member.id)}
+                    disabled={removeMutation.isPending}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <ErrorAlert error={removeMutation.error} className="pt-4" />
+      </div>
     </section>
   );
 }
