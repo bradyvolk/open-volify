@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Page, PageHeader } from "@/components/layout/page";
@@ -17,6 +17,7 @@ export function GroupsPage() {
   const { data: groups = [], isLoading } = useQuery({
     queryKey: groupKeys.list(filters),
     queryFn: () => fetchGroups(filters),
+    placeholderData: keepPreviousData,
   });
 
   return (

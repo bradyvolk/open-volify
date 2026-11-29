@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { paths } from "@/lib/paths";
@@ -16,16 +17,18 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
   const queryClient = useQueryClient();
   const canManage = useCanPermission({ group: ["update"] });
   const [search, setSearch] = useState("");
+  const searchTerm = search.trim();
 
   const { data: members = [], isLoading } = useQuery({
     queryKey: groupKeys.members(groupId),
     queryFn: () => fetchGroupMembers(groupId),
   });
 
-  const { data: matches = [] } = useQuery({
-    queryKey: peopleKeys.list({ search }),
-    queryFn: () => fetchContacts({ search }),
-    enabled: canManage && search.trim() !== "",
+  const { data: matches = [], isPending: isSearching } = useQuery({
+    queryKey: peopleKeys.list({ search: searchTerm }),
+    queryFn: () => fetchContacts({ search: searchTerm }),
+    enabled: canManage && searchTerm !== "",
+    placeholderData: keepPreviousData,
   });
 
   const memberIds = new Set(members.map((member) => member.id));
@@ -48,12 +51,6 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
     <section className="space-y-4">
       <h2 className="text-lg font-semibold">Members</h2>
 
-      {(addMutation.isError || removeMutation.isError) && (
-        <div className="p-4 rounded-md bg-destructive/10 text-destructive text-sm">
-          Something went wrong. Please try again.
-        </div>
-      )}
-
       {canManage && (
         <div className="space-y-2">
           <Input
@@ -62,9 +59,11 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          {search.trim() !== "" && (
+          {searchTerm !== "" && (
             <ul className="rounded-md border bg-card divide-y text-sm">
-              {candidates.length === 0 ? (
+              {isSearching ? (
+                <li className="px-4 py-3 text-muted-foreground">Searching...</li>
+              ) : candidates.length === 0 ? (
                 <li className="px-4 py-3 text-muted-foreground">No matching people.</li>
               ) : (
                 candidates.map((contact) => (
@@ -88,6 +87,7 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
               )}
             </ul>
           )}
+          <ErrorAlert error={addMutation.error} />
         </div>
       )}
 
@@ -119,6 +119,8 @@ export function GroupMembers({ groupId }: GroupMembersProps) {
           ))}
         </ul>
       )}
+
+      <ErrorAlert error={removeMutation.error} />
     </section>
   );
 }

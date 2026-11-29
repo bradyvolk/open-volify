@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,9 +17,16 @@ interface GroupFormProps {
   onSubmit: (data: CreateGroupInput) => void;
   onCancel?: () => void;
   isSubmitting?: boolean;
+  error?: Error | null;
 }
 
-export function GroupForm({ defaultValues, onSubmit, onCancel, isSubmitting }: GroupFormProps) {
+export function GroupForm({
+  defaultValues,
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  error,
+}: GroupFormProps) {
   const form = useForm<GroupFormValues, unknown, CreateGroupInput>({
     resolver: zodResolver(CreateGroupSchema),
     defaultValues: {
@@ -44,6 +52,8 @@ export function GroupForm({ defaultValues, onSubmit, onCancel, isSubmitting }: G
           <FieldError errors={[form.formState.errors.description]} />
         </div>
       </div>
+
+      <ErrorAlert error={error} />
 
       <div className="flex gap-3 pt-2">
         <Button type="submit" disabled={isSubmitting}>

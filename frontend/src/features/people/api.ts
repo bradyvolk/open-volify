@@ -36,7 +36,8 @@ export const peopleKeys = {
 
 export async function fetchContacts(filters: ContactFilters): Promise<Contact[]> {
   const params = new URLSearchParams();
-  if (filters.search) params.set("search", filters.search);
+  const search = filters.search?.trim();
+  if (search) params.set("search", search);
   if (filters.role) params.set("role", filters.role);
   return apiFetch<Contact[]>(`/api/people?${params}`);
 }

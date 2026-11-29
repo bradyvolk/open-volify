@@ -21,16 +21,11 @@ export function GroupsNewPage() {
     <Page narrow>
       <PageHeader title="Add Group" description="Create a department, chapter, or team" />
 
-      {mutation.isError && (
-        <div className="mb-6 p-4 rounded-md bg-destructive/10 text-destructive text-sm">
-          {mutation.error.message}
-        </div>
-      )}
-
       <GroupForm
         onSubmit={(data) => mutation.mutate(data)}
         onCancel={() => navigate(paths.groups.list)}
         isSubmitting={mutation.isPending}
+        error={mutation.error}
       />
     </Page>
   );

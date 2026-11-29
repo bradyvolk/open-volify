@@ -28,7 +28,8 @@ export const groupKeys = {
 
 export async function fetchGroups(filters: GroupFilters): Promise<Group[]> {
   const params = new URLSearchParams();
-  if (filters.search) params.set("search", filters.search);
+  const search = filters.search?.trim();
+  if (search) params.set("search", search);
   return apiFetch<Group[]>(`/api/groups?${params}`);
 }
 

@@ -22,16 +22,11 @@ export function PeopleNewPage() {
     <Page narrow>
       <PageHeader title="Add Person" description="Add a new contact to your directory" />
 
-      {mutation.isError && (
-        <div className="mb-6 p-4 rounded-md bg-destructive/10 text-destructive text-sm">
-          Failed to create contact. Please try again.
-        </div>
-      )}
-
       <ContactForm
         onSubmit={(data: CreateContactInput) => mutation.mutate(data)}
         onCancel={() => navigate(paths.people.list)}
         isSubmitting={mutation.isPending}
+        error={mutation.error}
       />
     </Page>
   );

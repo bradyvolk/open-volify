@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/layout/page";
+import { ErrorAlert } from "@/components/error-alert";
 import { paths } from "@/lib/paths";
 import { useCanPermission } from "@/lib/use-can-permission";
 import { GroupForm } from "../components/group-form";
@@ -83,18 +84,18 @@ export function GroupsDetailPage() {
         }
       />
 
-      {(updateMutation.isError || deleteMutation.isError) && (
-        <div className="mb-6 p-4 rounded-md bg-destructive/10 text-destructive text-sm">
-          {(updateMutation.error ?? deleteMutation.error)?.message}
-        </div>
-      )}
+      <ErrorAlert error={deleteMutation.error} className="mb-6" />
 
       {isEditing ? (
         <GroupForm
           defaultValues={group}
           onSubmit={(data) => updateMutation.mutate(data)}
-          onCancel={() => setIsEditing(false)}
+          onCancel={() => {
+            updateMutation.reset();
+            setIsEditing(false);
+          }}
           isSubmitting={updateMutation.isPending}
+          error={updateMutation.error}
         />
       ) : (
         <GroupMembers groupId={group.id} />
