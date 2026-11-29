@@ -81,8 +81,8 @@ Required `.env` values: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
 Commit with commit messages like this:
 
 ```
-git commit -m "Added <some feature>"
-git commit -m "Fixed <some bug>"
+git commit -m "Add <some feature>"
+git commit -m "Fix <some bug>"
 ```
 
 Keep commit messages short.
