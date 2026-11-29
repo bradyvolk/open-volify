@@ -1,21 +1,6 @@
 import { CreateContactSchema } from "@shared/schemas/contact";
 import type { z } from "zod";
-
-const API_BASE = process.env.NODE_ENV === "production" ? "" : "http://localhost:3006";
-
-async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      ...(options?.body ? { "Content-Type": "application/json" } : {}),
-      ...options?.headers,
-    },
-  });
-  if (!response.ok) throw new Error(`API error: ${response.status}`);
-  if (response.status === 204) return undefined as T;
-  return response.json();
-}
+import { apiFetch } from "@/lib/api-client";
 
 export type ContactRole = "volunteer" | "staff" | "admin";
 
@@ -51,7 +36,8 @@ export const peopleKeys = {
 
 export async function fetchContacts(filters: ContactFilters): Promise<Contact[]> {
   const params = new URLSearchParams();
-  if (filters.search) params.set("search", filters.search);
+  const search = filters.search?.trim();
+  if (search) params.set("search", search);
   if (filters.role) params.set("role", filters.role);
   return apiFetch<Contact[]>(`/api/people?${params}`);
 }

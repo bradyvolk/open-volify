@@ -1,21 +1,105 @@
-import { Link, useParams } from "react-router";
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/layout/page";
+import { ErrorAlert } from "@/components/error-alert";
 import { paths } from "@/lib/paths";
+import { useCanPermission } from "@/lib/use-can-permission";
+import { GroupForm } from "../components/group-form";
+import { GroupMembers } from "../components/group-members";
+import { fetchGroup, updateGroup, deleteGroup, groupKeys } from "../api";
+import type { UpdateGroupInput } from "../api";
 
 export function GroupsDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
+  const canUpdate = useCanPermission({ group: ["update"] });
+  const canDelete = useCanPermission({ group: ["delete"] });
+
+  const { data: group, isLoading } = useQuery({
+    queryKey: groupKeys.detail(id!),
+    queryFn: () => fetchGroup(id!),
+    enabled: !!id,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: UpdateGroupInput) => updateGroup(id!, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: groupKeys.all });
+      setIsEditing(false);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteGroup(id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: groupKeys.all });
+      navigate(paths.groups.list);
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <Page narrow>
+        <p className="text-center py-12 text-muted-foreground text-sm">Loading...</p>
+      </Page>
+    );
+  }
+
+  if (!group) {
+    return (
+      <Page narrow>
+        <p className="text-center py-12 text-muted-foreground text-sm">Group not found.</p>
+      </Page>
+    );
+  }
 
   return (
     <Page narrow>
       <PageHeader
-        title={`Group ${id}`}
-        description="Group details are coming in a follow-up release."
+        title={group.name}
+        description={group.description}
+        actions={
+          !isEditing && (
+            <>
+              {canUpdate && (
+                <Button variant="outline" onClick={() => setIsEditing(true)}>
+                  Edit
+                </Button>
+              )}
+              {canDelete && (
+                <Button
+                  variant="destructive"
+                  onClick={() => deleteMutation.mutate()}
+                  disabled={deleteMutation.isPending}
+                >
+                  {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                </Button>
+              )}
+            </>
+          )
+        }
       />
 
-      <Button variant="link" asChild className="px-0">
-        <Link to={paths.groups.list}>Back to Groups</Link>
-      </Button>
+      <ErrorAlert error={deleteMutation.error} className="pb-6" />
+
+      {isEditing ? (
+        <GroupForm
+          defaultValues={group}
+          onSubmit={(data) => updateMutation.mutate(data)}
+          onCancel={() => {
+            updateMutation.reset();
+            setIsEditing(false);
+          }}
+          isSubmitting={updateMutation.isPending}
+          error={updateMutation.error}
+        />
+      ) : (
+        <GroupMembers groupId={group.id} />
+      )}
     </Page>
   );
 }

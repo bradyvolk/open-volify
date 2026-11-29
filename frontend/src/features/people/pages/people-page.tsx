@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/layout/page";
 import { paths } from "@/lib/paths";
+import { useCanPermission } from "@/lib/use-can-permission";
 import { PeopleFilters } from "../components/people-filters";
 import { PeopleTable } from "../components/people-table";
 import { fetchContacts, peopleKeys } from "../api";
@@ -11,10 +12,12 @@ import type { ContactFilters } from "../api";
 
 export function PeoplePage() {
   const [filters, setFilters] = useState<ContactFilters>({});
+  const canCreate = useCanPermission({ contact: ["create"] });
 
   const { data: contacts = [], isLoading } = useQuery({
     queryKey: peopleKeys.list(filters),
     queryFn: () => fetchContacts(filters),
+    placeholderData: keepPreviousData,
   });
 
   return (
@@ -23,9 +26,11 @@ export function PeoplePage() {
         title="People"
         description="Manage your contact directory"
         actions={
-          <Button asChild>
-            <Link to={paths.people.new}>Add Person</Link>
-          </Button>
+          canCreate && (
+            <Button asChild>
+              <Link to={paths.people.new}>Add Person</Link>
+            </Button>
+          )
         }
       />
 

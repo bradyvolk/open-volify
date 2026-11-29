@@ -1,19 +1,32 @@
-import { Link } from "react-router";
-import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Page, PageHeader } from "@/components/layout/page";
 import { paths } from "@/lib/paths";
+import { GroupForm } from "../components/group-form";
+import { createGroup, groupKeys } from "../api";
 
 export function GroupsNewPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: createGroup,
+    onSuccess: (group) => {
+      queryClient.invalidateQueries({ queryKey: groupKeys.all });
+      navigate(paths.groups.detail(group.id));
+    },
+  });
+
   return (
     <Page narrow>
-      <PageHeader
-        title="Add Group"
-        description="Group creation is coming in a follow-up release."
-      />
+      <PageHeader title="Add Group" description="Create a department, chapter, or team" />
 
-      <Button variant="link" asChild className="px-0">
-        <Link to={paths.groups.list}>Back to Groups</Link>
-      </Button>
+      <GroupForm
+        onSubmit={(data) => mutation.mutate(data)}
+        onCancel={() => navigate(paths.groups.list)}
+        isSubmitting={mutation.isPending}
+        error={mutation.error}
+      />
     </Page>
   );
 }

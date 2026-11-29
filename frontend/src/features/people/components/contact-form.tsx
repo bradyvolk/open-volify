@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,9 +24,16 @@ interface ContactFormProps {
   onSubmit: (data: CreateContactInput) => void;
   onCancel?: () => void;
   isSubmitting?: boolean;
+  error?: Error | null;
 }
 
-export function ContactForm({ defaultValues, onSubmit, onCancel, isSubmitting }: ContactFormProps) {
+export function ContactForm({
+  defaultValues,
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  error,
+}: ContactFormProps) {
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(CreateContactSchema),
     defaultValues: {
@@ -166,15 +174,18 @@ export function ContactForm({ defaultValues, onSubmit, onCancel, isSubmitting }:
         </div>
       </div>
 
-      <div className="flex gap-3 pt-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Saving..." : "Save"}
-        </Button>
-        {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+      <div>
+        <ErrorAlert error={error} className="pb-4" />
+        <div className="flex gap-3 pt-2">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Saving..." : "Save"}
           </Button>
-        )}
+          {onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+        </div>
       </div>
     </form>
   );

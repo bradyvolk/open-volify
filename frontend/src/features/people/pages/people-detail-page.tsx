@@ -3,7 +3,9 @@ import { useParams, useNavigate } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/layout/page";
+import { ErrorAlert } from "@/components/error-alert";
 import { paths } from "@/lib/paths";
+import { ContactGroups } from "@/features/groups/components/contact-groups";
 import { ContactForm } from "../components/contact-form";
 import { fetchContact, updateContact, deleteContact, peopleKeys } from "../api";
 import { useCanPermission } from "@/lib/use-can-permission";
@@ -14,6 +16,7 @@ export function PeopleDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
+  const canUpdate = useCanPermission({ contact: ["update"] });
   const canDelete = useCanPermission({ contact: ["delete"] });
 
   const { data: contact, isLoading } = useQuery({
@@ -62,9 +65,11 @@ export function PeopleDetailPage() {
         actions={
           !isEditing && (
             <>
-              <Button variant="outline" onClick={() => setIsEditing(true)}>
-                Edit
-              </Button>
+              {canUpdate && (
+                <Button variant="outline" onClick={() => setIsEditing(true)}>
+                  Edit
+                </Button>
+              )}
               {canDelete && (
                 <Button
                   variant="destructive"
@@ -79,18 +84,18 @@ export function PeopleDetailPage() {
         }
       />
 
-      {(updateMutation.isError || deleteMutation.isError) && (
-        <div className="mb-6 p-4 rounded-md bg-destructive/10 text-destructive text-sm">
-          Something went wrong. Please try again.
-        </div>
-      )}
+      <ErrorAlert error={deleteMutation.error} className="pb-6" />
 
       {isEditing ? (
         <ContactForm
           defaultValues={contact}
           onSubmit={(data) => updateMutation.mutate(data)}
-          onCancel={() => setIsEditing(false)}
+          onCancel={() => {
+            updateMutation.reset();
+            setIsEditing(false);
+          }}
           isSubmitting={updateMutation.isPending}
+          error={updateMutation.error}
         />
       ) : (
         <div className="space-y-6">
@@ -117,6 +122,8 @@ export function PeopleDetailPage() {
               </div>
             </div>
           )}
+
+          <ContactGroups contactId={contact.id} />
         </div>
       )}
     </Page>

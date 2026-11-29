@@ -16,6 +16,8 @@ import {
   updateContact,
   deleteContact,
 } from "../controllers/peopleController";
+import { listContactGroups } from "../controllers/groupsController";
+import { GroupResponseSchema } from "@shared/schemas/group";
 import { z } from "zod";
 
 export default async function peopleRoutes(fastify: FastifyInstance) {
@@ -94,6 +96,22 @@ export default async function peopleRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       await deleteContact(request.params.id);
       return reply.status(204).send();
+    },
+  );
+
+  app.get(
+    "/:id/groups",
+    {
+      preValidation: [authenticate, can({ contact: ["read"], group: ["read"] })],
+      schema: {
+        params: ContactParamsSchema,
+        response: { 200: z.array(GroupResponseSchema) },
+      },
+    },
+    async (request) => {
+      if (!(await getContactById(request.params.id)))
+        throw httpErrors.notFound("Contact not found");
+      return listContactGroups(request.params.id);
     },
   );
 }

@@ -58,8 +58,8 @@ describe("CreateContactSchema", () => {
 });
 
 describe("UpdateContactSchema", () => {
-  it("accepts an empty object", () => {
-    expect(UpdateContactSchema.parse({})).toEqual({});
+  it("rejects an empty object", () => {
+    expect(UpdateContactSchema.safeParse({}).success).toBe(false);
   });
 
   it("accepts a partial update", () => {

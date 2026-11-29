@@ -39,3 +39,9 @@ export function optionalEmptyable<T extends z.ZodType<string>>(schema: T) {
     .transform((value) => (value === "" ? null : value))
     .optional();
 }
+
+export function nonEmptyPatch<T extends z.ZodObject>(schema: T) {
+  return schema.partial().refine((value) => Object.values(value).some((v) => v !== undefined), {
+    message: "At least one field is required",
+  });
+}
