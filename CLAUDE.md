@@ -86,3 +86,7 @@ git commit -m "Fix <some bug>"
 ```
 
 Keep commit messages short.
+
+## Patterns to avoid
+
+- Avoid referring to the state of past code in any code comments. Only the current behavior matters.
